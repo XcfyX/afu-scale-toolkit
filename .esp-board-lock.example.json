@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "project": "my-scale-bridge",
+
+  "_comment": [
+    "把本文件重命名为 .esp-board-lock.json 并填入你自己的板子 MAC。",
+    "MAC 用 `esptool --port COMx read-mac` 或 `pio device list` 后逐个读取。",
+    "留空 allowed_efuse_mac 时 board_guard 会拒绝一切烧录（fail closed），这是故意的。",
+    "如果你机器上只有一块 ESP32，可以完全不启用这个守卫（platformio.ini 里那行是注释掉的）。"
+  ],
+
+  "allowed_efuse_mac": "aa:bb:cc:dd:ee:01",
+  "allowed_usb_serial": "OPTIONAL_USB_SERIAL",
+
+  "forbidden_efuse_macs": [
+    {
+      "mac": "aa:bb:cc:dd:ee:02",
+      "name": "另一块绝对不能动的板子",
+      "evidence": "AP BSSID 或外壳丝印，写清楚依据，避免以后自己也不确定",
+      "note": "严禁烧录 / 擦除 / 写 NVS"
+    }
+  ],
+
+  "toolchain": "platformio",
+  "pio_project_dir": "firmware",
+  "guard_script": "scripts/board_guard.py",
+  "guard_wrapper": "scripts/flash_guarded.ps1"
+}

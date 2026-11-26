@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "afu-scale"
+version = "1.0.0"
+description = "阿福/沃莱体脂秤（AFU-WL*）跨平台客户端：协议解析 + 蓝牙读取"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "XcfyX" }]
+keywords = ["ble", "bluetooth", "scale", "body-composition", "afu", "welland"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+]
+dependencies = ["bleak>=0.21"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+afu-scale = "afu_scale.cli:main"
+
+[tool.setuptools]
+packages = ["afu_scale"]

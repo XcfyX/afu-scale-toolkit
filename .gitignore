@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pio/
+.vscode/
+.DS_Store
+
+# 密钥与本地板级锁：绝不提交
+firmware/include/secrets.h
+.esp-board-lock.json
