@@ -4,14 +4,33 @@
 
 #include "config.h"
 
-void StatusLed::begin() { write(0, 0, 0); }
+void StatusLed::begin() {
+#if STATUS_LED_PIN >= 0
+    pinMode(STATUS_LED_PIN, OUTPUT);
+    analogWrite(STATUS_LED_PIN, 0);
+#endif
+    write(0, 0, 0);
+}
 
 void StatusLed::write(uint8_t r, uint8_t g, uint8_t b) {
     if (r == _lastR && g == _lastG && b == _lastB) return;
     _lastR = r;
     _lastG = g;
     _lastB = b;
-    neopixelWrite(RGB_LED_PIN, r, g, b);
+
+    // 板载 WS2812 的引脚随板子版本不同：v1.0 在 GPIO48，v1.1 改到 GPIO38。
+    // 两个都驱动一遍，没有灯的那根脚上只是发了一串无意义的数据，无害。
+#if RGB_LED_PIN >= 0
+    rgbLedWrite(RGB_LED_PIN, r, g, b);
+#endif
+#if RGB_LED_PIN_ALT >= 0
+    rgbLedWrite(RGB_LED_PIN_ALT, r, g, b);
+#endif
+
+    // 外接单色 LED：取三色平均亮度，用 PWM 表示明暗
+#if STATUS_LED_PIN >= 0
+    analogWrite(STATUS_LED_PIN, (int)(((uint16_t)r + (uint16_t)g + (uint16_t)b) / 3));
+#endif
 }
 
 void StatusLed::off() {

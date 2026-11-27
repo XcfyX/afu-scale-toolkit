@@ -10,10 +10,21 @@
 // ---------------------------------------------------------------------------
 // 板载硬件
 // ---------------------------------------------------------------------------
-// 板载 WS2812：ESP32-S3-DevKitC-1 v1.0/v1.1 官方板为 GPIO48；
-// 部分批次（尤其是第三方面板）用的是 GPIO38，若灯不亮改这里。
+// 板载 WS2812：ESP32-S3-DevKitC-1 v1.0 为 GPIO48，v1.1 改到 GPIO38；
+// 部分第三方面板又是别的脚。默认两个都驱动（见 led_button.cpp 的 write()），
+// 填 -1 可关掉备选引脚。
 #ifndef RGB_LED_PIN
 #define RGB_LED_PIN 48
+#endif
+#ifndef RGB_LED_PIN_ALT
+#define RGB_LED_PIN_ALT 38
+#endif
+
+// 替代方案：板载 RGB 不可用（没贴装/走专用电路）时，外接一颗普通 LED。
+// 接线：GPIO -- 220Ω~1kΩ -- LED 长脚，LED 短脚 -- GND。
+// 填引脚号启用；-1 = 关闭。单色，只能用亮度表示状态。
+#ifndef STATUS_LED_PIN
+#define STATUS_LED_PIN -1
 #endif
 
 // 板载 BOOT 键（上电时被 strapping 使用，运行期可当普通按键）

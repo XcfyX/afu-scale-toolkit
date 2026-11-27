@@ -62,7 +62,7 @@ static bool lockActive() {
 }
 
 static void applyOwnerIdentity() {
-    uint8_t h = 170, a = 30, s = 1; // 兜底值，会在 profiles.json 同步后被覆盖
+    uint8_t h = 170, a = 30, s = 1; // 兜底值，同步到 profiles.json 后会被覆盖
     if (!matcher.ownerBody(h, a, s)) {
         logPrintln("[ID] owner profile not cached yet, using default 170cm/30y/male");
     }
@@ -277,6 +277,15 @@ void setup() {
     logPrintln("==========================================");
 
     led.begin();
+
+    // 开机自检：先来一记最大亮度白闪（确认灯是否真的存在），再走 R→G→B→白
+    led.solid(255, 255, 255, 5000); delay(500);
+    led.solid(80, 0, 0, 5000);      delay(200);
+    led.solid(0, 80, 0, 5000);      delay(200);
+    led.solid(0, 0, 80, 5000);      delay(200);
+    led.solid(60, 60, 60, 5000);    delay(200);
+    led.off();
+
     button.begin();
 
     // 平时射频只留 BLE，Wi-Fi 彻底关掉
@@ -303,6 +312,13 @@ void setup() {
 
 void loop() {
     led.tick();
+
+    // 待机心跳：扫描/空闲时灯是全灭的，看不出设备死活，这里每 4 秒给一次很暗的蓝闪
+    static uint32_t lastAlivePulse = 0;
+    if (state == ST_SCAN && !led.busy() && millis() - lastAlivePulse > 4000) {
+        lastAlivePulse = millis();
+        led.solid(0, 0, 16, 120);
+    }
 
     // 心跳：确认固件真的在跑（UART0 / USB 都能看到）
     static uint32_t lastBeat = 0;
